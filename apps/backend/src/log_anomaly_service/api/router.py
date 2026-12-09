@@ -1,6 +1,8 @@
 from fastapi import APIRouter
 
-from log_anomaly_service.api.schemas import HealthResponse, ServiceInfo
+from log_anomaly_service.api.schemas import ForwardRequest, HealthResponse, ServiceInfo
+from log_anomaly_service.service.analyzer import analyze
+from log_anomaly_service.service.result import AnalysisResult
 from log_anomaly_service.settings import settings
 
 router = APIRouter()
@@ -14,3 +16,8 @@ def info() -> ServiceInfo:
 @router.get("/health")
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
+
+
+@router.post("/forward")
+def forward(request: ForwardRequest) -> AnalysisResult:
+    return analyze(request.logs)
