@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
@@ -12,6 +14,9 @@ class Settings(BaseSettings):
 
     name: str = "Log Anomaly Detection"
     description: str = "Детектирование аномалий в логах распределённых систем"
+    isolation_forest_path: Path = Path(
+        "data/models/isolation_forest_hdfs_v1_inference.pkl"
+    )
     db_url: SecretStr = Field(validation_alias="DB_URL")
     db_user: str | None = Field(default=None, validation_alias="DB_USER")
     db_password: SecretStr | None = Field(default=None, validation_alias="DB_PASSWORD")

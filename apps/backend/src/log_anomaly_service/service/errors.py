@@ -1,0 +1,2 @@
+class InvalidLogsError(ValueError):
+    pass

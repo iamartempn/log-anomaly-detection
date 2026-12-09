@@ -9,6 +9,13 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ../data/models/isolation_forest_hdfs_v1_inference.pkl
+        target: /app/data/models/isolation_forest_hdfs_v1_inference.pkl
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       - db
 

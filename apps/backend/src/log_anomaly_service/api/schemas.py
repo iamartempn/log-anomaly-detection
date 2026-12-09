@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class ServiceInfo(BaseModel):
     name: str
     description: str
-    model: str | None
+    models: list[str]
 
 
 class HealthResponse(BaseModel):
