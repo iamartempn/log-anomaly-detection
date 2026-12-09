@@ -9,4 +9,4 @@ class ModelResult(BaseModel):
 
 class AnalysisResult(BaseModel):
     is_anomaly: bool | None
-    models: list[ModelResult]
+    model_results: list[ModelResult]

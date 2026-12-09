@@ -1,20 +1,20 @@
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from log_anomaly_service.api.errors import register_error_handlers
 from log_anomaly_service.api.router import router
-from log_anomaly_service.db.session import lifespan as database_lifespan
+from log_anomaly_service.db.session import database_lifespan
 from log_anomaly_service.service.analyzer import analyzer
 from log_anomaly_service.settings import settings
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[Mapping[str, object]]:
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     analyzer.initialize()
-    async with database_lifespan(app) as state:
-        yield state
+    with database_lifespan():
+        yield
 
 
 app = FastAPI(

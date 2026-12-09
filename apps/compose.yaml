@@ -17,7 +17,29 @@ services:
         bind:
           create_host_path: false
     depends_on:
-      - db
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    image: redgate/flyway:12.0.2
+    environment:
+      DB_URL: ${DB_URL:?Set DB_URL in .env}
+      FLYWAY_USER: ${DB_USER:-log_anomaly}
+      FLYWAY_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      FLYWAY_LOCATIONS: filesystem:/flyway/migrations
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export FLYWAY_URL="jdbc:postgresql://$${DB_URL#*://}"
+        exec /flyway/flyway "$$@"
+      - flyway
+    command: ["migrate"]
+    volumes:
+      - ./database/migrations:/flyway/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:17-alpine

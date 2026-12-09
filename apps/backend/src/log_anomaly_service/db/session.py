@@ -1,28 +1,20 @@
-from collections.abc import AsyncIterator, Iterator
-from contextlib import asynccontextmanager
-from typing import Annotated
+from collections.abc import Iterator
+from contextlib import contextmanager
 
-from fastapi import Depends, FastAPI, Request
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import sessionmaker
 
 from log_anomaly_service.settings import settings
 
+session_factory = sessionmaker()
 
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[dict[str, Engine]]:
+
+@contextmanager
+def database_lifespan() -> Iterator[None]:
     engine = create_engine(settings.connection_url(), pool_pre_ping=True)
+    session_factory.configure(bind=engine)
     try:
-        yield {"db_engine": engine}
+        yield
     finally:
+        session_factory.configure(bind=None)
         engine.dispose()
-
-
-def get_session(request: Request) -> Iterator[Session]:
-    engine: Engine = request.state.db_engine
-    with Session(engine) as session:
-        yield session
-
-
-DatabaseSession = Annotated[Session, Depends(get_session)]

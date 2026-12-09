@@ -28,7 +28,9 @@ class Analyzer:
 
     def analyze(self, logs: list[str]) -> AnalysisResult:
         results = [model.predict(logs) for model in self._get_models()]
-        return AnalysisResult(is_anomaly=self._choose_decision(results), models=results)
+        return AnalysisResult(
+            is_anomaly=self._choose_decision(results), model_results=results
+        )
 
     def _get_models(self) -> tuple[AnomalyModel, ...]:
         if self._models is None:
