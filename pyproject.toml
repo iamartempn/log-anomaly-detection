@@ -6,23 +6,31 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "drain3>=0.9.11",
+    "gensim>=4.4.0",
+    "huggingface-hub>=1.0",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
+    "onnxruntime>=1.24",
+    "openai>=3.66.0",
     "pandas>=3.1.1",
+    "plotly>=7.2.0",
+    "pynndescent>=0.8.0",
+    "python-dotenv>=1.2.4",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "seaborn>=0.13.2",
     "statsmodels>=0.15.0",
+    "tokenizers>=0.22",
     "tqdm>=4.70.1",
 ]
-
-[build-system]
-requires = ["uv_build>=0.13.1,<0.14.0"]
-build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
     "nbclient>=0.11.0",
     "nbformat>=5.11.1",
 ]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
