@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from log_anomaly_service.api.errors import register_error_handlers
 from log_anomaly_service.api.router import router
@@ -24,3 +25,8 @@ app = FastAPI(
 )
 app.include_router(router)
 register_error_handlers(app)
+
+if settings.frontend_path is not None:
+    app.mount(
+        '/ui', StaticFiles(directory=settings.frontend_path, html=True), name='ui'
+    )

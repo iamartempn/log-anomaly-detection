@@ -34,7 +34,7 @@ class Analyzer:
 
     def _get_models(self) -> tuple[AnomalyModel, ...]:
         if self._models is None:
-            raise RuntimeError("Анализатор моделей ещё не инициализирован.")
+            raise RuntimeError('Анализатор моделей еще не инициализирован.')
         return self._models
 
     # TODO: Подобрать правило объединения прогнозов.

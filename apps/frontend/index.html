@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Анализ логов HDFS</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#check"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M4.5 12h4l2-4.5 3.2 9 2.3-4.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Анализ логов</a>
+      <nav aria-label="Разделы">
+        <a id="nav-check" href="#check" aria-current="page">Проверка</a>
+        <a id="nav-history" href="#history">История</a>
+      </nav>
+      <a class="docs" href="/docs">API <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="check-view" aria-labelledby="check-title">
+      <div class="intro">
+        <div>
+          <p class="context">Hadoop Distributed File System</p>
+          <h1 id="check-title" tabindex="-1">Проверка сессии</h1>
+          <p>Передайте строки одного блока HDFS и посмотрите, как их классифицируют модели.</p>
+        </div>
+        <p id="connection" class="connection" role="status">Проверяем API</p>
+      </div>
+      <div class="workspace">
+        <form class="panel" id="analysis-form">
+          <div class="toolbar">
+            <h2><label for="logs">Логи блока</label></h2>
+            <button type="button" class="quiet" id="example">Вставить пример</button>
+          </div>
+          <p class="hint" id="logs-help">Одна строка на событие. Включите дату, уровень и имя компонента.</p>
+          <textarea id="logs" placeholder="081109 203615 148 INFO dfs.DataNode…" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="logs-help"></textarea>
+          <div class="editor-tools">
+            <span id="line-count">Строк: 0</span>
+            <button type="button" class="quiet" id="clear" disabled>Очистить</button>
+          </div>
+          <div class="actions">
+            <button class="primary" id="submit" disabled>Проверить сессию</button>
+            <span class="shortcut" aria-hidden="true"><kbd id="modifier">Ctrl</kbd> <kbd>Enter</kbd></span>
+          </div>
+        </form>
+        <section class="panel" aria-labelledby="result-heading">
+          <div class="toolbar"><h2 id="result-heading">Результат</h2><code>POST /forward</code></div>
+          <div id="verdict" class="verdict" data-tone="neutral" role="status">
+            <p id="verdict-title">Анализ еще не запущен</p>
+            <p class="hint" id="verdict-detail">Добавьте логи или вставьте пример, чтобы проверить работу сервиса.</p>
+          </div>
+          <div id="model-results" hidden>
+            <table class="models">
+              <caption class="sr-only">Ответы моделей</caption>
+              <thead><tr><th scope="col">Модель</th><th scope="col">Решение</th><th scope="col">Оценка</th></tr></thead>
+              <tbody id="models"></tbody>
+            </table>
+            <p class="hint score-note">Оценка зависит от модели и не является вероятностью.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="history-view" aria-labelledby="history-title" hidden>
+      <div class="intro">
+        <div><h1 id="history-title" tabindex="-1">История проверок</h1><p>Последние решения сервиса. Исходные логи не сохраняются.</p></div>
+      </div>
+      <section class="panel" aria-label="Предсказания">
+        <div class="toolbar">
+          <label for="filter">Решение</label>
+          <select id="filter"><option value="">Все</option><option value="true">Аномалия</option><option value="false">Норма</option></select>
+        </div>
+        <p id="history-status" class="hint" role="status"></p>
+        <div id="history-content" hidden>
+          <table class="history-table">
+            <caption class="sr-only">Последние проверки</caption>
+            <thead><tr><th scope="col">Время</th><th scope="col">Решение</th><th scope="col">Анализ</th></tr></thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+        <div class="actions pager" id="pager" hidden>
+          <button type="button" class="quiet" id="previous">Назад</button>
+          <span id="page-number"></span>
+          <button type="button" class="quiet" id="next">Дальше</button>
+        </div>
+        <button type="button" class="quiet" id="retry" hidden>Повторить запрос</button>
+      </section>
+    </section>
+    <noscript><p>Для работы интерфейса включите JavaScript или откройте <a href="/docs">документацию API</a>.</p></noscript>
+    <footer><span>Годовой проект · Чекпойнт 4</span><span>HDFS_v1</span></footer>
+  </main>
+</body>
+</html>
