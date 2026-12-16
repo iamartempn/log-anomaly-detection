@@ -7,10 +7,10 @@ from log_anomaly_service.service.analyzer import analyzer
 from log_anomaly_service.service.result import AnalysisResult
 
 
-def predict(logs: list[str]) -> AnalysisResult:
+def predict(logs: list[str], model_name: str | None = None) -> AnalysisResult:
     requested_at = datetime.now(UTC)
     started = perf_counter()
-    result = analyzer.analyze(logs)
+    result = analyzer.analyze(logs, model_name)
     duration_ms = (perf_counter() - started) * 1000
 
     with session_factory.begin() as session:
