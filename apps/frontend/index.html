@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Анализ логов HDFS</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#check"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M4.5 12h4l2-4.5 3.2 9 2.3-4.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Анализ логов</a>
+      <nav aria-label="Разделы">
+        <a id="nav-check" href="#check" aria-current="page">Проверка логов</a>
+        <a id="nav-analysis" href="#analysis">Анализ</a>
+      </nav>
+      <a class="docs" href="/docs">API <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="check-view" aria-labelledby="check-title">
+      <div class="intro">
+        <div>
+          <p class="context">Hadoop Distributed File System</p>
+          <h1 id="check-title" tabindex="-1">Проверка сессии</h1>
+          <p>Вставьте логи одного блока HDFS или возьмите пример. Сервис проверит, есть ли в этой сессии аномалия.</p>
+        </div>
+        <p id="connection" class="connection" role="status">Проверяем API</p>
+      </div>
+      <div class="workspace">
+        <form class="panel" id="analysis-form">
+          <div class="toolbar">
+            <h2><label for="logs">Логи блока</label></h2>
+            <button type="button" class="quiet" id="example">Вставить пример</button>
+          </div>
+          <p class="hint" id="logs-help">Одна строка на событие. Включите дату, уровень и имя компонента.</p>
+          <textarea id="logs" placeholder="081109 203615 148 INFO dfs.DataNode…" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="logs-help"></textarea>
+          <div class="editor-tools">
+            <span id="line-count">Строк: 0</span>
+            <button type="button" class="quiet" id="clear" disabled>Очистить</button>
+          </div>
+          <div class="actions">
+            <button class="primary" id="submit" disabled>Проверить сессию</button>
+            <span class="shortcut" aria-hidden="true"><kbd id="modifier">Ctrl</kbd> <kbd>Enter</kbd></span>
+          </div>
+        </form>
+        <section class="panel" aria-labelledby="result-heading">
+          <h2 id="result-heading">Результат проверки</h2>
+          <div id="verdict" class="verdict" data-tone="neutral" role="status" aria-atomic="true">
+            <p id="verdict-title">Пока нет результата</p>
+            <p class="hint" id="verdict-detail">Вставьте логи или пример и нажмите «Проверить сессию».</p>
+          </div>
+          <details id="model-results" hidden>
+            <summary>Ответы моделей</summary>
+            <table class="models">
+              <caption class="sr-only">Ответы моделей</caption>
+              <thead><tr><th scope="col">Модель</th><th scope="col">Решение</th><th scope="col">Оценка</th></tr></thead>
+              <tbody id="models"></tbody>
+            </table>
+            <p class="hint score-note">Оценка зависит от модели и не является вероятностью.</p>
+          </details>
+        </section>
+      </div>
+    </section>
+    <section id="analysis-view" aria-labelledby="analysis-title" hidden>
+      <div class="intro">
+        <div>
+          <p class="context">Эксперимент на HDFS_v1</p>
+          <h1 id="analysis-title" tabindex="-1">Кластеризация сессий</h1>
+          <p>Сохраненные результаты по 575&nbsp;061 сессии. Они не зависят от запросов во вкладке «Проверка логов».</p>
+        </div>
+      </div>
+      <div class="report">
+        <section class="panel" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">KMeans и HDBSCAN</h2>
+          <p class="finding"><strong>KMeans нашел на 3&nbsp;041 аномалию больше.</strong> HDBSCAN дал на 66 ложных срабатываний меньше.</p>
+          <table class="comparison">
+            <caption class="sr-only">Результаты сравнения KMeans и HDBSCAN</caption>
+            <thead><tr><th scope="col">Показатель</th><th scope="col">KMeans</th><th scope="col">HDBSCAN</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Кластеров во всем журнале</th><td>10</td><td>8</td></tr>
+              <tr><th scope="row">Найдено аномалий из 8&nbsp;419</th><td>7&nbsp;077</td><td>4&nbsp;036</td></tr>
+              <tr><th scope="row">Ложных срабатываний</th><td>1&nbsp;001</td><td>935</td></tr>
+              <tr><th scope="row">Сессий вне кластеров на проверке</th><td>0</td><td>207&nbsp;756</td></tr>
+            </tbody>
+          </table>
+          <details class="method-note">
+            <summary>Как сравнивали</summary>
+            <p class="hint">На первой половине журнала отобрали кластеры с большинством аномальных сессий. На второй половине проверили это правило. Сами кластеры построены по признакам всего журнала.</p>
+          </details>
+        </section>
+        <figure class="panel report-figure">
+          <h2>Карта кластеров</h2>
+          <figcaption class="hint">Точка соответствует одному из 589 уникальных профилей событий. Ее размер зависит от числа сессий, серым отмечены профили вне кластеров. Обе карты используют одни и те же две компоненты PCA (метода главных компонент).</figcaption>
+          <a class="chart-link cluster-map" href="./cluster-map.png" aria-label="Открыть обе карты кластеров в полном размере"><img src="./cluster-map.png" width="1548" height="619" loading="lazy" alt="Две карты одних и тех же профилей: KMeans распределяет все профили, у HDBSCAN часть профилей показана серым вне кластеров."></a>
+          <div class="cluster-stack">
+            <a class="chart-link cluster-kmeans" href="./cluster-map.png" aria-label="Карта KMeans. Открыть оригинал обеих карт"><img src="./cluster-map.png" width="1548" height="619" loading="lazy" alt=""></a>
+            <a class="chart-link cluster-hdbscan" href="./cluster-map.png" aria-label="Карта HDBSCAN. Открыть оригинал обеих карт"><img src="./cluster-map.png" width="1548" height="619" loading="lazy" alt=""></a>
+          </div>
+        </figure>
+        <figure class="panel report-figure">
+          <h2>Почему у KMeans 10 кластеров</h2>
+          <figcaption class="hint">Сравнили варианты от 2 до 10 кластеров по коэффициенту силуэта на выборке из 10&nbsp;000 сессий. Из проверенных вариантов лучший результат у 10 кластеров.</figcaption>
+          <a class="chart-link" href="./kmeans-silhouette.png" aria-label="Открыть график коэффициента силуэта в полном размере"><img src="./kmeans-silhouette.png" width="1068" height="444" loading="lazy" alt="Коэффициент силуэта для вариантов от 2 до 10 кластеров KMeans. Максимум среди проверенных вариантов при 10 кластерах."></a>
+        </figure>
+      </div>
+      <p class="hint report-source">Источник: <code>notebooks/clustering/EDA_clustering.ipynb</code>.</p>
+    </section>
+    <noscript><p>Для работы интерфейса включите JavaScript или откройте <a href="/docs">документацию API</a>.</p></noscript>
+    <footer><span>Годовой проект · Чекпойнт 4</span><span>HDFS_v1</span></footer>
+  </main>
+</body>
+</html>

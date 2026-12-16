@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     isolation_forest_path: Path = Path(
         "models/isolation_forest/isolation_forest_hdfs_v1_inference.pkl"
     )
+    frontend_path: Path | None = None
     db_url: SecretStr = Field(validation_alias="DB_URL")
     db_user: str | None = Field(default=None, validation_alias="DB_USER")
     db_password: SecretStr | None = Field(default=None, validation_alias="DB_PASSWORD")
