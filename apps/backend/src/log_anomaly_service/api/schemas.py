@@ -43,5 +43,17 @@ class HistoryPage(BaseModel):
     has_more: bool
 
 
+class StatsResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    total_calls: int
+    anomaly_calls: int
+    normal_calls: int
+    undecided_calls: int
+    p50_ms: float | None = Field(description='Медиана времени анализа, мс')
+    p95_ms: float | None = Field(description='95-й процентиль времени анализа, мс')
+    p99_ms: float | None = Field(description='99-й процентиль времени анализа, мс')
+
+
 class ErrorResponse(BaseModel):
     detail: str

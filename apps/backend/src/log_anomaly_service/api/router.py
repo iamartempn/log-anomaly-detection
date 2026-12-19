@@ -11,6 +11,7 @@ from log_anomaly_service.api.schemas import (
     HistoryEntry,
     HistoryPage,
     ServiceInfo,
+    StatsResponse,
     TokenResponse,
 )
 from log_anomaly_service.db.session import get_session
@@ -19,6 +20,7 @@ from log_anomaly_service.service.history import clear_history, list_history
 from log_anomaly_service.service.models.isolation_forest import IsolationForestPredictor
 from log_anomaly_service.service.predictions import predict
 from log_anomaly_service.service.result import AnalysisResult, ModelResult
+from log_anomaly_service.service.stats import get_prediction_stats
 from log_anomaly_service.settings import settings
 
 router = APIRouter()
@@ -73,6 +75,11 @@ def history(
         offset=offset,
         has_more=len(rows) > limit,
     )
+
+
+@router.get('/stats', summary='Получить статистику вызовов предсказания')
+def stats(session: DatabaseSession) -> StatsResponse:
+    return StatsResponse.model_validate(get_prediction_stats(session))
 
 
 @router.post(

@@ -1,7 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
+import pytest
 from fastapi.testclient import TestClient
+
+from log_anomaly_service.service import predictions
 
 
 def test_info_and_health(client: TestClient) -> None:
@@ -49,6 +52,40 @@ def test_forward_and_history(client: TestClient) -> None:
     for value, decision in [('false', False), ('true', True)]:
         page = client.get('/history', params={'is_anomaly': value}).json()
         assert [item['is_anomaly'] for item in page['items']] == [decision]
+
+
+def test_stats(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    empty = client.get('/stats')
+    assert empty.status_code == 200
+    assert empty.json() == {
+        'total_calls': 0,
+        'anomaly_calls': 0,
+        'normal_calls': 0,
+        'undecided_calls': 0,
+        'p50_ms': None,
+        'p95_ms': None,
+        'p99_ms': None,
+    }
+
+    ticks = iter([0.0, 0.01, 0.0, 0.03, 0.0, 0.02])
+    monkeypatch.setattr(predictions, 'perf_counter', lambda: next(ticks))
+    assert client.post('/forward', json={'logs': ['normal']}).status_code == 200
+    single = client.get('/stats').json()
+    assert [single[key] for key in ('p50_ms', 'p95_ms', 'p99_ms')] == [10.0] * 3
+
+    assert client.post('/forward', json={'logs': ['unknown']}).status_code == 200
+    assert client.post('/predict/isolation_forest', json={'logs': ['anomaly']}).status_code == 200
+    assert client.post('/forward', json={'logs': []}).status_code == 422
+    stats = client.get('/stats').json()
+    assert stats == {
+        'total_calls': 3,
+        'anomaly_calls': 1,
+        'normal_calls': 1,
+        'undecided_calls': 1,
+        'p50_ms': 20.0,
+        'p95_ms': 29.0,
+        'p99_ms': 29.8,
+    }
 
 
 def test_validation(client: TestClient) -> None:
@@ -108,3 +145,6 @@ def test_delete_requires_valid_token(client: TestClient) -> None:
     assert deleted.status_code == 204
     assert deleted.content == b''
     assert client.get('/history').json()['items'] == []
+    stats = client.get('/stats').json()
+    assert stats['total_calls'] == 0
+    assert stats['p95_ms'] is None
